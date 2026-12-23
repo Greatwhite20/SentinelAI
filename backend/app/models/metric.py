@@ -9,6 +9,7 @@ class Metric(Base):
     __table_args__ = (Index("ix_metrics_service_ts", "service_name", "timestamp"),)
 
     id: Mapped[int] = mapped_column(primary_key=True)
+    event_id: Mapped[str | None] = mapped_column(String(36), unique=True, nullable=True)
     service_name: Mapped[str] = mapped_column(String(100))
     cpu_usage: Mapped[float] = mapped_column(Float)
     memory_usage: Mapped[float] = mapped_column(Float)

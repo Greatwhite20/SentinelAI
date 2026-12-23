@@ -1,19 +1,27 @@
+import uuid
 from datetime import datetime
-from fastapi import APIRouter, Depends, Query
+
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+
 from app.database import get_db
 from app.models.metric import Metric
 from app.schemas.metric import MetricCreate, MetricOut
+from app.services.kafka_producer import publish_metric
 
 router = APIRouter(prefix="/api/v1", tags=["metrics"])
 
 
-@router.post("/metrics", status_code=201)
-def submit_metrics(payload: MetricCreate, db: Session = Depends(get_db)):
-    db.add(Metric(**payload.model_dump()))
-    db.commit()
-    return {"status": "success", "message": "Metrics received"}
+@router.post("/metrics", status_code=202)
+def submit_metrics(payload: MetricCreate):
+    event = payload.model_dump(mode="json")
+    event["event_id"] = str(uuid.uuid4())
+    try:
+        publish_metric(event)
+    except BufferError:
+        raise HTTPException(status_code=503, detail="Ingestion queue is full, retry shortly")
+    return {"status": "accepted", "event_id": event["event_id"]}
 
 
 @router.get("/metrics/latest", response_model=list[MetricOut])
