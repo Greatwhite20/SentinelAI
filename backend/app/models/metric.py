@@ -6,7 +6,10 @@ from app.database import Base
 
 class Metric(Base):
     __tablename__ = "metrics"
-    __table_args__ = (Index("ix_metrics_service_ts", "service_name", "timestamp"),)
+    __table_args__ = (
+        Index("ix_metrics_service_ts", "service_name", "timestamp"),
+        Index("ix_metrics_ts", "timestamp"),
+    )
 
     id: Mapped[int] = mapped_column(primary_key=True)
     event_id: Mapped[str | None] = mapped_column(String(36), unique=True, nullable=True)

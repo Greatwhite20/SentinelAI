@@ -1,0 +1,36 @@
+#check infrastructure
+
+cd ~/sentinel-ai/infrastructure
+docker compose ps
+
+# run api
+
+cd ~/sentinel-ai/backend
+source venv/bin/activate
+uvicorn app.main:app --reload
+
+#run agents
+
+cd ~/sentinel-ai/sample_service
+source ../backend/venv/bin/activate
+python agent.py payment-service
+
+cd ~/sentinel-ai/sample_service
+source ../backend/venv/bin/activate
+python agent.py auth-service
+
+cd ~/sentinel-ai/sample_service
+source ../backend/venv/bin/activate
+python agent.py order-service
+
+
+# run dashboard
+
+cd ~/sentinel-ai/frontend
+npm run dev
+
+#run consumer
+
+cd ~/sentinel-ai/backend
+source venv/bin/activate
+python -m app.consumer

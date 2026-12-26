@@ -7,14 +7,11 @@ export async function getLatest() {
 }
 
 export async function getHistory(service, minutes) {
-  const start = new Date(Date.now() - minutes * 60000).toISOString();
   const params = new URLSearchParams({
     service_name: service,
-    start,
-    limit: "5000",
+    minutes: String(minutes),
   });
-  const res = await fetch(`${API}/metrics?${params}`);
+  const res = await fetch(`${API}/metrics/series?${params}`);
   if (!res.ok) throw new Error(`History request failed: ${res.status}`);
-  const rows = await res.json();
-  return rows.reverse(); // API returns newest first; charts need oldest first
+  return res.json(); // already oldest-first, aggregated by the server
 }
