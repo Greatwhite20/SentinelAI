@@ -13,14 +13,17 @@ uvicorn app.main:app --reload
 
 cd ~/sentinel-ai/sample_service
 source ../backend/venv/bin/activate
+export SENTINEL_API_KEY=$(grep '^INGEST_API_KEYS=' ../backend/.env | cut -d= -f2 | cut -d, -f1)
 python agent.py payment-service
 
 cd ~/sentinel-ai/sample_service
 source ../backend/venv/bin/activate
+export SENTINEL_API_KEY=$(grep '^INGEST_API_KEYS=' ../backend/.env | cut -d= -f2 | cut -d, -f1)
 python agent.py auth-service
 
 cd ~/sentinel-ai/sample_service
 source ../backend/venv/bin/activate
+export SENTINEL_API_KEY=$(grep '^INGEST_API_KEYS=' ../backend/.env | cut -d= -f2 | cut -d, -f1)
 python agent.py order-service
 
 

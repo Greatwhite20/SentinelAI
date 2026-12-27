@@ -33,3 +33,8 @@ def publish_metric(event: dict) -> None:
 
 def flush(timeout: float = 5) -> None:
     _producer.flush(timeout)
+
+
+def check_kafka(timeout: float = 2.0) -> None:
+    """Raises if the broker is unreachable (used by the readiness check)."""
+    _producer.list_topics(topic=settings.kafka_topic, timeout=timeout)

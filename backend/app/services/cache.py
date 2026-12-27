@@ -46,3 +46,10 @@ def stats() -> dict:
         "misses": misses,
         "hit_rate": round(hits / total, 3) if total else None,
     }
+
+
+def ping() -> bool:
+    try:
+        return bool(_client.ping())
+    except redis.RedisError:
+        return False

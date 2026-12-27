@@ -11,6 +11,7 @@ from app.models.metric import Metric
 from app.schemas.metric import MetricCreate, MetricOut
 from app.services import cache
 from app.services.kafka_producer import publish_metric
+from app.security import ingest_guard, read_guard
 
 router = APIRouter(prefix="/api/v1", tags=["metrics"])
 
@@ -34,7 +35,7 @@ SERIES_SQL = text("""
 """)
 
 
-@router.post("/metrics", status_code=202)
+@router.post("/metrics", status_code=202, dependencies=[Depends(ingest_guard)])
 def submit_metrics(payload: MetricCreate):
     event = payload.model_dump(mode="json")
     event["event_id"] = str(uuid.uuid4())
@@ -45,7 +46,7 @@ def submit_metrics(payload: MetricCreate):
     return {"status": "accepted", "event_id": event["event_id"]}
 
 
-@router.get("/metrics/latest", response_model=list[MetricOut])
+@router.get("/metrics/latest", response_model=list[MetricOut], dependencies=[Depends(read_guard)])
 def latest_per_service(db: Session = Depends(get_db)):
     cached = cache.get_json("latest")
     if cached is not None:
@@ -64,7 +65,7 @@ def latest_per_service(db: Session = Depends(get_db)):
     return data
 
 
-@router.get("/metrics/series")
+@router.get("/metrics/series", dependencies=[Depends(read_guard)])
 def metric_series(
     service_name: str = Query(..., min_length=1, max_length=100),
     minutes: int = Query(15, ge=1, le=10080),
@@ -106,7 +107,7 @@ def metric_series(
     return data
 
 
-@router.get("/metrics", response_model=list[MetricOut])
+@router.get("/metrics", response_model=list[MetricOut], dependencies=[Depends(read_guard)])
 def query_metrics(
     service_name: str | None = None,
     start: datetime | None = None,
@@ -126,6 +127,6 @@ def query_metrics(
     return db.scalars(q).all()
 
 
-@router.get("/cache/stats")
+@router.get("/cache/stats", dependencies=[Depends(read_guard)])
 def cache_stats():
     return cache.stats()

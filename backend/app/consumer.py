@@ -9,10 +9,11 @@ from sqlalchemy.exc import InterfaceError, OperationalError
 
 from app.config import settings
 from app.database import SessionLocal
+from app.logging_config import setup_logging
 from app.models.metric import Metric
 from app.schemas.metric import MetricCreate
 
-logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+setup_logging()
 log = logging.getLogger("consumer")
 
 TRANSIENT = (OperationalError, InterfaceError)  # database unreachable
